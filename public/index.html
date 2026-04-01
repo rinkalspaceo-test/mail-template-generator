@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mail Template Generator</title>
+<style>
+/* reset */
+*{-webkit-box-sizing:border-box;box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f4f2;--surface:#fff;--border:#e3e3df;--text:#181816;--muted:#72726e;
+  --accent:#4f46e5;--al:#eef2ff;--ab:#c7d2fe;--green:#059669;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html,body{height:100%;font-family:var(--f);background:var(--bg);color:var(--text);font-size:14px;overflow:hidden;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+.app{display:-webkit-box;display:-ms-flexbox;display:flex;height:100vh;overflow:hidden}
+
+/* sidebar */
+.sidebar{width:300px;min-width:300px;background:var(--surface);border-right:1px solid var(--border);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;overflow:hidden}
+.sb-head{padding:14px 16px;border-bottom:1px solid var(--border);-ms-flex-negative:0;flex-shrink:0}
+.sb-head h1{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.sb-head p{font-size:11px;color:var(--muted);margin-top:2px}
+.sb-scroll{-webkit-box-flex:1;-ms-flex:1;flex:1;overflow-y:auto;padding:14px 14px 20px}
+.sb-scroll::-webkit-scrollbar{width:3px}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.sl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:6px;margin-bottom:8px}
+.sl-num{width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:9px;font-weight:700;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;-ms-flex-negative:0;flex-shrink:0}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.section-block{display:none}
+.section-block.visible{display:block}
+
+/* lang cards */
+.lang-grid{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:6px}
+.lang-card{-webkit-box-flex:1;-ms-flex:1 1 calc(50% - 3px);flex:1 1 calc(50% - 3px);border:1.5px solid var(--border);background:var(--surface);border-radius:9px;padding:10px 8px 9px;cursor:pointer;text-align:center;-webkit-transition:border-color .15s,background .15s;transition:border-color .15s,background .15s;position:relative}
+.lang-card:hover{border-color:#c0bfbb;background:#fafaf8}
+.lang-card.active{border-color:var(--accent);background:var(--al)}
+.lc-icon{width:28px;height:28px;border-radius:7px;margin:0 auto 5px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;font-size:15px}
+.lc-name{font-size:12px;font-weight:600;color:var(--text)}
+.lang-card.active .lc-name{color:var(--accent)}
+.lc-eng{font-size:10px;color:var(--muted);margin-top:1px}
+.lang-card.active .lc-eng{color:#6366f1}
+.lc-chk{display:none;position:absolute;top:5px;right:6px;width:14px;height:14px;background:var(--accent);border-radius:50%;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center}
+.lang-card.active .lc-chk{display:-webkit-box;display:-ms-flexbox;display:flex}
+.lc-chk svg{width:8px;height:8px}
+
+/* engine pills */
+.eng-row{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:6px}
+.eng-pill{padding:5px 12px;border:1.5px solid var(--border);background:var(--surface);border-radius:20px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;font-family:var(--f);-webkit-transition:.13s;transition:.13s}
+.eng-pill:hover{border-color:#aaa;color:var(--text)}
+.eng-pill.active{border-color:var(--accent);background:var(--al);color:var(--accent)}
+.eng-desc{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4}
+
+/* template cards */
+.tpl-grid{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:6px}
+.tpl-card{-webkit-box-flex:1;-ms-flex:1 1 calc(50% - 3px);flex:1 1 calc(50% - 3px);border:1.5px solid var(--border);background:var(--surface);border-radius:9px;padding:10px 8px 8px;cursor:pointer;text-align:left;font-family:var(--f);-webkit-transition:.15s;transition:.15s;position:relative}
+.tpl-card:hover{border-color:#c0bfbb;background:#fafaf8}
+.tpl-card.active{border-color:var(--accent);background:var(--al)}
+.tc-icon{width:26px;height:26px;border-radius:6px;margin-bottom:5px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;font-size:13px}
+.tc-name{font-size:11px;font-weight:600;color:var(--text);line-height:1.3}
+.tpl-card.active .tc-name{color:var(--accent)}
+.tc-vars{font-size:10px;color:var(--muted);margin-top:1px}
+.tc-actions{display:none;position:absolute;top:5px;right:5px;gap:3px;-webkit-box-align:center;-ms-flex-align:center;align-items:center}
+.tpl-card:hover .tc-actions{display:-webkit-box;display:-ms-flexbox;display:flex}
+.tc-btn{background:none;border:1px solid transparent;font-size:10px;cursor:pointer;padding:2px 5px;border-radius:4px;line-height:1;font-family:var(--f)}
+.tc-edit{color:var(--accent);border-color:var(--ab)}
+.tc-edit:hover{background:var(--al)}
+.tc-del{color:#e24b4a;border-color:#fecaca}
+.tc-del:hover{background:#fff0f0}
+.add-tpl-btn{width:100%;margin-top:6px;padding:8px;border:1.5px dashed var(--border);background:transparent;border-radius:9px;font-size:11px;font-family:var(--f);color:var(--muted);cursor:pointer;-webkit-transition:.15s;transition:.15s}
+.add-tpl-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--al)}
+
+/* compat badge strip */
+.compat-strip{background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:10px;color:#92400e;line-height:1.5;margin-bottom:10px}
+.compat-strip strong{font-weight:600}
+.compat-dots{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:4px;margin-top:5px}
+.cd{padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.cd-ok{background:#dcfce7;color:#166534}
+.cd-warn{background:#fef9c3;color:#854d0e}
+.cd-no{background:#fee2e2;color:#991b1b}
+
+/* form */
+.fr{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;gap:3px;margin-bottom:9px}
+.fr label{font-size:11px;color:var(--muted)}
+.fr input,.fr textarea,.fr select{border:1.5px solid var(--border);border-radius:7px;padding:6px 9px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);width:100%;-webkit-transition:border-color .12s;transition:border-color .12s;-webkit-appearance:none;-moz-appearance:none;appearance:none}
+.fr select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2372726e'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:24px}
+.fr input:focus,.fr textarea:focus,.fr select:focus{outline:none;border-color:var(--accent)}
+.fr textarea{resize:vertical;min-height:52px}
+.color-grid{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cr{-webkit-box-flex:1;-ms-flex:1 1 calc(50% - 4px);flex:1 1 calc(50% - 4px)}
+.cr label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px}
+.cr input[type=color]{width:100%;height:28px;border:1.5px solid var(--border);border-radius:6px;padding:2px;cursor:pointer;-webkit-appearance:none}
+.logo-box{border:1.5px dashed var(--border);border-radius:8px;padding:10px;background:var(--bg);margin-bottom:10px}
+.logo-preview{width:100%;height:50px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-bottom:7px}
+.logo-preview img{max-height:42px;max-width:100%;object-fit:contain}
+.logo-ph{font-size:11px;color:var(--muted)}
+.logo-row{display:-webkit-box;display:-ms-flexbox;display:flex;gap:5px}
+.logo-row input{-webkit-box-flex:1;-ms-flex:1;flex:1;min-width:0;border:1.5px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;font-family:var(--f);background:var(--surface);color:var(--text)}
+.upload-lbl{padding:5px 9px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);font-size:11px;cursor:pointer;font-family:var(--f);white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+.upload-lbl:hover{background:var(--bg)}
+.clear-logo{background:none;border:none;font-size:10px;color:var(--muted);cursor:pointer;padding:3px 0;font-family:var(--f)}
+.clear-logo:hover{color:#e24b4a}
+
+/* main */
+.pane{-webkit-box-flex:1;-ms-flex:1;flex:1;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:justify;-ms-flex-pack:justify;justify-content:space-between;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);-ms-flex-negative:0;flex-shrink:0;gap:8px;-ms-flex-wrap:wrap;flex-wrap:wrap}
+.tb-left{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:7px;-ms-flex-wrap:wrap;flex-wrap:wrap}
+.tb-badge{display:none;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:5px;padding:4px 10px;background:var(--al);border:1px solid var(--ab);border-radius:20px;font-size:11px;font-weight:600;color:var(--accent)}
+.tb-eng,.tb-tpl{display:none;padding:3px 9px;background:#f0f0ee;border:1px solid var(--border);border-radius:20px;font-size:10px;font-weight:600;color:var(--muted)}
+.tb-right{display:-webkit-box;display:-ms-flexbox;display:flex;gap:6px;-ms-flex-wrap:wrap;flex-wrap:wrap}
+.btn{font-family:var(--f);cursor:pointer;border-radius:7px;font-size:12px;font-weight:500;padding:6px 12px;-webkit-transition:.12s;transition:.12s;border:none;line-height:1.4}
+.btn-ghost{background:var(--surface);color:var(--text);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{opacity:.88}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{opacity:.88}
+
+/* empty */
+.empty-state{-webkit-box-flex:1;-ms-flex:1;flex:1;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:10px;padding:40px;text-align:center}
+.empty-state.hidden{display:none}
+.es-icon{width:52px;height:52px;background:var(--al);border-radius:14px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-bottom:4px}
+.es-icon svg{width:26px;height:26px}
+.empty-state h2{font-size:15px;font-weight:600}
+.empty-state p{font-size:12px;color:var(--muted);max-width:300px;line-height:1.5}
+.es-lang-row{display:-webkit-box;display:-ms-flexbox;display:flex;gap:7px;-ms-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-top:6px}
+.es-lang-btn{padding:7px 13px;border:1.5px solid var(--border);background:var(--surface);border-radius:8px;font-size:12px;font-family:var(--f);cursor:pointer;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:5px;color:var(--text);font-weight:500}
+.es-lang-btn:hover{border-color:var(--accent);background:var(--al);color:var(--accent)}
+
+/* tabs */
+.tabs{display:none;padding:0 16px;border-bottom:1px solid var(--border);background:var(--surface);-ms-flex-negative:0;flex-shrink:0}
+.tabs.visible{display:-webkit-box;display:-ms-flexbox;display:flex}
+.tab{padding:9px 14px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-family:var(--f);font-weight:500;white-space:nowrap}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+#tab-preview{-webkit-box-flex:1;-ms-flex:1;flex:1;padding:16px;display:none;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;overflow-y:auto;background:var(--bg)}
+#tab-preview iframe{width:640px;max-width:100%;height:100%;min-height:460px;border:1px solid var(--border);border-radius:10px;background:#fff}
+#tab-code,#tab-install{-webkit-box-flex:1;-ms-flex:1;flex:1;overflow:auto;padding:16px;display:none}
+.code-wrap{background:#1a1a2e;color:#e2e8f0;font-family:"Courier New",Courier,monospace;font-size:12px;padding:16px;border-radius:10px;min-height:400px}
+.code-wrap pre{white-space:pre-wrap;word-break:break-all;line-height:1.7}
+.install-wrap{max-width:600px}
+.i-head{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.i-head-icon{width:36px;height:36px;border-radius:8px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;font-size:20px;-ms-flex-negative:0;flex-shrink:0}
+.i-head h2{font-size:15px;font-weight:600}
+.i-head p{font-size:12px;color:var(--muted)}
+.step{display:-webkit-box;display:-ms-flexbox;display:flex;gap:10px;margin-bottom:13px;-webkit-box-align:start;-ms-flex-align:start;align-items:flex-start}
+.snum{min-width:20px;height:20px;border-radius:50%;background:var(--al);color:var(--accent);font-size:9px;font-weight:700;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;-ms-flex-negative:0;flex-shrink:0;margin-top:2px}
+.sbody p{font-size:12px;color:var(--text);margin-bottom:4px;line-height:1.5}
+.sbody code{display:block;background:#1a1a2e;color:#e2e8f0;padding:8px 12px;border-radius:6px;font-size:11px;font-family:"Courier New",monospace;white-space:pre;overflow-x:auto;margin-bottom:3px}
+.note{background:var(--al);border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 6px 6px 0;font-size:11px;color:#3730a3;line-height:1.5;margin-top:8px}
+
+/* modal */
+.overlay{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.42);z-index:200;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center}
+.overlay.open{display:-webkit-box;display:-ms-flexbox;display:flex}
+.modal{background:var(--surface);border-radius:14px;width:560px;max-width:96vw;max-height:90vh;overflow:hidden;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;border:1px solid var(--border)}
+.mhead{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:justify;-ms-flex-pack:justify;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);-ms-flex-negative:0;flex-shrink:0}
+.mhead h2{font-size:14px;font-weight:600}
+.mhead-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.mclose{background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);padding:2px 7px;border-radius:4px;font-family:var(--f);line-height:1}
+.mclose:hover{background:var(--bg)}
+.mbody{overflow-y:auto;padding:16px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;gap:12px}
+.mfoot{display:-webkit-box;display:-ms-flexbox;display:flex;gap:7px;-webkit-box-pack:end;-ms-flex-pack:end;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border);-ms-flex-negative:0;flex-shrink:0}
+.modal-tabs{display:-webkit-box;display:-ms-flexbox;display:flex;border-bottom:1px solid var(--border);padding:0 16px;-ms-flex-negative:0;flex-shrink:0}
+.mt-tab{padding:8px 12px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-family:var(--f);font-weight:500}
+.mt-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.mpanel{display:none}
+.mpanel.active{display:block}
+.var-list{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;gap:5px}
+.var-row{display:-webkit-box;display:-ms-flexbox;display:flex;gap:5px;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-ms-flex-wrap:wrap;flex-wrap:wrap}
+.var-row input{-webkit-box-flex:1;-ms-flex:1 1 80px;flex:1 1 80px;min-width:60px;border:1.5px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;font-family:var(--f);background:var(--surface);color:var(--text)}
+.var-row input:focus{outline:none;border-color:var(--accent)}
+.var-row select{border:1.5px solid var(--border);border-radius:6px;padding:5px 6px;font-size:11px;font-family:var(--f);background:var(--surface);color:var(--text);-webkit-appearance:none;-moz-appearance:none;appearance:none}
+.rmv{background:none;border:none;color:#e24b4a;font-size:14px;padding:2px 5px;cursor:pointer;border-radius:4px;font-family:var(--f);line-height:1}
+.add-var-btn{border:1.5px dashed var(--border);background:transparent;border-radius:7px;padding:6px;font-size:11px;font-family:var(--f);color:var(--muted);cursor:pointer;width:100%}
+.add-var-btn:hover{border-color:var(--accent);color:var(--accent)}
+.token-hint{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tok{background:#f0f0ee;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:10px;font-family:"Courier New",monospace;cursor:pointer;color:var(--accent)}
+.tok:hover{background:var(--al)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-head">
+    <h1>Mail Template Generator</h1>
+    <p>Email-safe · Cross-client · Responsive</p>
+  </div>
+  <div class="sb-scroll">
+    <div class="sl"><span class="sl-num">1</span>Backend language</div>
+    <div class="lang-grid" id="langGrid"></div>
+
+    <div class="section-block" id="engSection">
+      <div class="divider"></div>
+      <div class="sl"><span class="sl-num">2</span>Template engine</div>
+      <div class="eng-row" id="engRow"></div>
+      <div class="eng-desc" id="engDesc"></div>
+    </div>
+
+    <div class="section-block" id="tplSection">
+      <div class="divider"></div>
+      <div class="sl"><span class="sl-num">3</span>Template type</div>
+      <div class="tpl-grid" id="tplGrid"></div>
+      <button class="add-tpl-btn" onclick="openModal(null)">+ Create custom template</button>
+    </div>
+
+    <div class="section-block" id="varSection">
+      <div class="divider"></div>
+      <div class="sl"><span class="sl-num">4</span>Fill variables</div>
+      <div id="varFields"></div>
+    </div>
+
+    <div class="section-block" id="styleSection">
+      <div class="divider"></div>
+      <div class="sl"><span class="sl-num">5</span>Branding &amp; style</div>
+      <div class="fr"><label>Company name</label><input id="s_company" value="Acme Corp" oninput="rp()"></div>
+      <div class="logo-box">
+        <div class="logo-preview"><span class="logo-ph" id="lpHolder">No logo set</span><img id="logoImg" style="display:none" alt="logo"></div>
+        <div class="logo-row">
+          <input type="text" id="s_logo" placeholder="Paste logo URL…" oninput="onLogoUrl(this.value)">
+          <label class="upload-lbl">Upload<input type="file" accept="image/*" style="display:none" onchange="onLogoFile(this)"></label>
+        </div>
+        <button class="clear-logo" onclick="clearLogo()">Clear logo</button>
+      </div>
+      <div class="color-grid">
+        <div class="cr"><label>Primary</label><input type="color" id="s_primary" value="#4f46e5" oninput="rp()"></div>
+        <div class="cr"><label>Btn text</label><input type="color" id="s_btnText" value="#ffffff" oninput="rp()"></div>
+        <div class="cr"><label>Background</label><input type="color" id="s_bg" value="#f4f4f2" oninput="rp()"></div>
+        <div class="cr"><label>Card bg</label><input type="color" id="s_card" value="#ffffff" oninput="rp()"></div>
+        <div class="cr"><label>Body text</label><input type="color" id="s_text" value="#18181b" oninput="rp()"></div>
+        <div class="cr"><label>Muted</label><input type="color" id="s_muted" value="#71717a" oninput="rp()"></div>
+      </div>
+      <div class="fr"><label>Font</label>
+        <select id="s_font" onchange="rp()">
+          <option value="Arial,Helvetica,sans-serif">Arial (safest)</option>
+          <option value="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">System UI</option>
+          <option value="Georgia,'Times New Roman',serif">Georgia (serif)</option>
+          <option value="'Courier New',Courier,monospace">Courier New</option>
+          <option value="Tahoma,Geneva,sans-serif">Tahoma</option>
+          <option value="Verdana,Geneva,sans-serif">Verdana</option>
+        </select>
+      </div>
+      <div class="fr"><label>Footer text</label><input id="s_footer" value="© 2025 Acme Corp. All rights reserved." oninput="rp()"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANE -->
+<div class="pane">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-badge" id="tbBadge"></div>
+      <div class="tb-eng" id="tbEng"></div>
+      <div class="tb-tpl" id="tbTpl"></div>
+    </div>
+    <div class="tb-right">
+      <button class="btn btn-ghost" id="btnInstall" style="display:none" onclick="showTab('install',document.querySelectorAll('.tab')[2])">Install guide</button>
+      <button class="btn btn-ghost" id="btnCopy" style="display:none" onclick="copyCode()">Copy code</button>
+      <button class="btn btn-green" id="btnDl" style="display:none" onclick="dlHTML()">Download</button>
+    </div>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="es-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 8l10 6 10-6"/></svg></div>
+    <h2 id="esTitle">Pick your backend language</h2>
+    <p id="esDesc">Templates are generated with inline styles and table-based layouts — safe for Gmail, Outlook, Apple Mail and all major clients.</p>
+    <div class="es-lang-row" id="esLangRow"></div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <div class="tab active" onclick="showTab('preview',this)">Preview</div>
+    <div class="tab" onclick="showTab('code',this)">Template code</div>
+    <div class="tab" onclick="showTab('compat',this)">Client compat</div>
+    <div class="tab" onclick="showTab('install',this)">Install guide</div>
+  </div>
+  <div id="tab-preview"><iframe id="previewFrame" title="preview"></iframe></div>
+  <div id="tab-code"><div class="code-wrap"><pre id="codeOut"></pre></div></div>
+  <div id="tab-compat" style="flex:1;overflow:auto;padding:16px;display:none"><div id="compatContent" style="max-width:600px"></div></div>
+  <div id="tab-install"><div class="install-wrap" id="installContent"></div></div>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="tplModal">
+  <div class="modal">
+    <div class="mhead">
+      <div><h2 id="modalTitle">Create custom template</h2><div class="mhead-sub" id="modalSub">Define variables and write the HTML body</div></div>
+      <button class="mclose" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-tabs">
+      <div class="mt-tab active" onclick="switchMTab('info',this)">Info &amp; variables</div>
+      <div class="mt-tab" onclick="switchMTab('html',this)">HTML body</div>
+      <div class="mt-tab" onclick="switchMTab('preview',this)">Preview</div>
+    </div>
+    <div class="mbody">
+      <div class="mpanel active" id="mp-info">
+        <div class="fr"><label>Template name</label><input id="ct_name" placeholder="e.g. Appointment reminder"></div>
+        <div class="fr"><label>Template key</label><input id="ct_key" placeholder="appointment_reminder" style="font-family:'Courier New',monospace;font-size:11px"></div>
+        <div class="sl" style="margin-bottom:7px;font-size:10px">Variables</div>
+        <div class="var-list" id="ctVarList"></div>
+        <button class="add-var-btn" onclick="addCtVar()">+ Add variable</button>
+      </div>
+      <div class="mpanel" id="mp-html">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px">Click token to insert at cursor:</div>
+        <div class="token-hint" id="tokenHints"></div>
+        <div class="fr" style="margin-top:8px"><textarea id="ct_html" style="min-height:220px;font-family:'Courier New',monospace;font-size:11px;line-height:1.6" placeholder="<p style=&quot;margin:0 0 16px&quot;>Hello {{user_name}}</p>"></textarea></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5">Use inline styles only — <code style="background:#f0f0ee;padding:1px 4px;border-radius:3px">style="..."</code> on every element. Avoid class-based CSS for email compatibility.</div>
+      </div>
+      <div class="mpanel" id="mp-preview">
+        <iframe id="modalPreviewFrame" style="width:100%;height:340px;border:1px solid var(--border);border-radius:8px;background:#fff" title="modal preview"></iframe>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="saveTemplate()">Save template</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANG_META={
+  nodejs:{label:'Node.js',icon:'⬡',bg:'#f7fee7',engines:{hbs:{label:'Handlebars',syntax:'{{variable}}',desc:'Logic-less templates. Automatic HTML-escaping. File: .hbs'},ejs:{label:'EJS',syntax:'<%=variable%>',desc:'Embedded JS. Full logic support in templates. File: .ejs'}},def:'hbs'},
+  python:{label:'Python',icon:'🐍',bg:'#eff6ff',engines:{jinja2:{label:'Jinja2',syntax:'{{ variable }}',desc:'Python/Flask/Django. Filters, macros, autoescaping. File: .html'}},def:'jinja2'},
+  php:{label:'PHP',icon:'🐘',bg:'#faf5ff',engines:{twig:{label:'Twig',syntax:'{{ variable }}',desc:'Symfony/Slim. Sandbox mode, fast compilation. File: .html.twig'},blade:{label:'Blade',syntax:'{{ $variable }}',desc:"Laravel's native engine. Mix PHP freely. File: .blade.php"}},def:'twig'},
+  ruby:{label:'Ruby',icon:'💎',bg:'#fef2f2',engines:{liquid:{label:'Liquid',syntax:'{{ variable }}',desc:'Shopify-origin. Safe, sandboxed. File: .liquid'},erb:{label:'ERB',syntax:'<%= variable %>',desc:'Native Rails templating. Full Ruby access. File: .html.erb'}},def:'liquid'}
+};
+const TPL_META={welcome:{icon:'👋',label:'Welcome',color:'#eef2ff'},otp:{icon:'🔐',label:'OTP / Verify',color:'#ecfdf5'},invoice:{icon:'📄',label:'Invoice',color:'#fffbeb'},newsletter:{icon:'📰',label:'Newsletter',color:'#fdf4ff'},reset:{icon:'🔑',label:'Password reset',color:'#fff1f2'},order:{icon:'📦',label:'Order confirm',color:'#f0fdf4'}};
+const BASE_TPLS={
+  welcome:{label:'Welcome',builtin:true,vars:[{id:'user_name',label:'User name',def:'Alex',type:'text'},{id:'action_url',label:'CTA URL',def:'https://example.com/start',type:'text'},{id:'action_label',label:'CTA label',def:'Get started',type:'text'},{id:'tagline',label:'Tagline',def:"We're glad you're here.",type:'textarea'}]},
+  otp:{label:'OTP / Verify',builtin:true,vars:[{id:'user_name',label:'User name',def:'Alex',type:'text'},{id:'otp_code',label:'OTP code',def:'482 917',type:'text'},{id:'expires_min',label:'Expires (min)',def:'10',type:'text'},{id:'support_email',label:'Support email',def:'help@acmecorp.com',type:'text'}]},
+  invoice:{label:'Invoice',builtin:true,vars:[{id:'user_name',label:'Customer',def:'Alex Johnson',type:'text'},{id:'invoice_no',label:'Invoice #',def:'INV-2025-0042',type:'text'},{id:'invoice_date',label:'Date',def:'31 Mar 2025',type:'text'},{id:'due_date',label:'Due date',def:'14 Apr 2025',type:'text'},{id:'items',label:'Items (JSON)',def:'[{"desc":"Pro plan","qty":1,"price":"$49.00"},{"desc":"Setup fee","qty":1,"price":"$19.00"}]',type:'textarea'},{id:'total',label:'Total',def:'$68.00',type:'text'}]},
+  newsletter:{label:'Newsletter',builtin:true,vars:[{id:'user_name',label:'Subscriber',def:'Alex',type:'text'},{id:'edition',label:'Edition',def:'March 2025',type:'text'},{id:'headline',label:'Headline',def:'5 things we shipped',type:'text'},{id:'body',label:'Body',def:"Here's what we shipped…",type:'textarea'},{id:'action_url',label:'Read more URL',def:'https://example.com/blog',type:'text'},{id:'unsubscribe_url',label:'Unsubscribe URL',def:'https://example.com/unsub',type:'text'}]},
+  reset:{label:'Password reset',builtin:true,vars:[{id:'user_name',label:'User name',def:'Alex',type:'text'},{id:'reset_url',label:'Reset link',def:'https://example.com/reset/token',type:'text'},{id:'expires_hr',label:'Expires (hr)',def:'24',type:'text'},{id:'support_email',label:'Support email',def:'help@acmecorp.com',type:'text'}]},
+  order:{label:'Order confirm',builtin:true,vars:[{id:'user_name',label:'Customer',def:'Alex Johnson',type:'text'},{id:'order_id',label:'Order ID',def:'ORD-9823',type:'text'},{id:'order_date',label:'Date',def:'31 Mar 2025',type:'text'},{id:'items',label:'Items (JSON)',def:'[{"desc":"Blue T-shirt","qty":2,"price":"$29.00"},{"desc":"Sneakers (42)","qty":1,"price":"$89.00"}]',type:'textarea'},{id:'total',label:'Total',def:'$147.00',type:'text'},{id:'delivery_address',label:'Delivery address',def:'123 Main St, Mumbai 400001',type:'text'}]}
+};
+let CUSTOM={},curLang=null,curEngine=null,curTpl=null,logoData='',editingKey=null,ctVars=[];
+const gv=id=>(document.getElementById(id)||{}).value||'';
+const gs=()=>({primary:gv('s_primary'),btnText:gv('s_btnText'),bg:gv('s_bg'),card:gv('s_card'),text:gv('s_text'),muted:gv('s_muted'),font:gv('s_font'),footer:gv('s_footer'),company:gv('s_company')});
+const allTpls=()=>({...BASE_TPLS,...CUSTOM});
+const gvars=()=>{const o={};(allTpls()[curTpl]?.vars||[]).forEach(f=>{const e=document.getElementById('v_'+f.id);o[f.id]=e?e.value:(f.def||'')});return o};
+
+// token helpers
+function tok(k){if(!curEngine)return'{{'+k+'}}';if(curEngine==='ejs')return'<%='+k+'%>';if(curEngine==='erb')return'<%=@'+k+'%>';if(curEngine==='blade')return'{{ $'+k+' }}';return'{{ '+k+' }}';}
+function tokHbs(k){return'{{'+k+'}}';}
+function T(k,ip,d){return ip?(d?d[k]||'':''):(curEngine==='hbs'?tokHbs(k):tok(k));}
+function tokLoop(){if(curEngine==='hbs')return{o:'{{#each items}}',c:'{{/each}}',d:'{{this.desc}}',q:'{{this.qty}}',p:'{{this.price}}'};if(curEngine==='ejs')return{o:'<% items.forEach(i=>{ %>',c:'<% }) %>',d:'<%=i.desc%>',q:'<%=i.qty%>',p:'<%=i.price%>'};if(curEngine==='blade')return{o:'@foreach($items as $i)',c:'@endforeach',d:'{{ $i->desc }}',q:'{{ $i->qty }}',p:'{{ $i->price }}'};if(curEngine==='erb')return{o:'<% @items.each do |i| %>',c:'<% end %>',d:'<%=i[:desc]%>',q:'<%=i[:qty]%>',p:'<%=i[:price]%>'};return{o:'{% for i in items %}',c:'{% endfor %}',d:'{{ i.desc }}',q:'{{ i.qty }}',p:'{{ i.price }}'};};
+
+function renderItems(raw,ip){
+  if(!ip){const l=tokLoop();return l.o+'<tr><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;font-family:Arial,sans-serif;font-size:14px;color:#18181b">'+l.d+'</td><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;text-align:center;font-family:Arial,sans-serif;font-size:14px;color:#18181b">'+l.q+'</td><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;text-align:right;font-family:Arial,sans-serif;font-size:14px;color:#18181b">'+l.p+'</td></tr>'+l.c;}
+  try{return JSON.parse(raw||'[]').map(i=>`<tr><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;font-family:Arial,sans-serif;font-size:14px;color:#18181b">${i.desc}</td><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;text-align:center;font-family:Arial,sans-serif;font-size:14px;color:#18181b">${i.qty}</td><td style="padding:8px 0;border-bottom:1px solid #f0f0ee;text-align:right;font-family:Arial,sans-serif;font-size:14px;color:#18181b">${i.price}</td></tr>`).join('')}catch{return'<tr><td colspan="3" style="padding:8px 0;font-family:Arial,sans-serif;font-size:14px">Invalid JSON</td></tr>';}
+}
+
+// ── EMAIL-SAFE HTML GENERATOR ──
+// Uses: table layout, inline styles only, web-safe fonts, no shorthand CSS,
+// MSO conditionals for Outlook, no CSS classes, 600px max-width
+function buildHTML(ip){
+  const s=gs(),d=ip?gvars():{};
+  const Tv=k=>T(k,ip,d);
+  const fontStack=s.font;
+  const logoSrc=ip?logoData:(curEngine==='hbs'?tokHbs('logo_url'):tok('logo_url'));
+  const coName=ip?s.company:(curEngine==='hbs'?tokHbs('company_name'):tok('company_name'));
+  const logoBlock=logoData
+    ?`<img src="${logoSrc}" alt="${coName}" width="auto" height="44" style="height:44px;max-width:200px;border:0;outline:none;text-decoration:none;display:block;-ms-interpolation-mode:bicubic">`
+    :`<div style="font-size:20px;font-weight:700;color:${s.primary};font-family:${fontStack};letter-spacing:-0.5px">${coName}</div>`;
+  const footerTok=ip?s.footer:(curEngine==='hbs'?tokHbs('footer_text'):tok('footer_text'));
+
+  // template body (all inline styles, table-based)
+  let body='';
+  if(CUSTOM[curTpl]){
+    let h=CUSTOM[curTpl].rawHtml||'';
+    if(ip&&d)(CUSTOM[curTpl].vars||[]).forEach(f=>{h=h.replace(new RegExp('\\{\\{'+f.id+'\\}\\}','g'),d[f.id]||'')});
+    body=h;
+  } else {
+    const btnStyle=`display:inline-block;background-color:${s.primary};color:${s.btnText};font-family:${fontStack};font-size:15px;font-weight:700;text-decoration:none;padding:13px 30px;border-radius:8px;mso-padding-alt:0;text-align:center`;
+    const pStyle=`margin:0 0 16px 0;font-family:${fontStack};font-size:15px;line-height:1.6;color:${s.text}`;
+    const mutedStyle=`margin:0 0 14px 0;font-family:${fontStack};font-size:12px;line-height:1.5;color:${s.muted}`;
+    const h2Style=`margin:0 0 12px 0;font-family:${fontStack};font-size:22px;font-weight:700;color:${s.text};letter-spacing:-0.5px`;
+    const hrStyle=`border:none;border-top:1px solid #f0f0ee;margin:18px 0 18px 0`;
+    switch(curTpl){
+      case'welcome':body=`<h2 style="${h2Style}">Welcome, ${Tv('user_name')}!</h2>
+<p style="${pStyle}">${ip?d.tagline:Tv('tagline')}</p>
+<p style="${pStyle}">Your account is ready. Click below to get started.</p>
+<table cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0"><tr><td style="border-radius:8px;background-color:${s.primary}"><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%;mso-text-raise:20pt">&nbsp;</i><![endif]--><a href="${ip?d.action_url:Tv('action_url')}" style="${btnStyle}">${ip?d.action_label:Tv('action_label')}</a><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%">&nbsp;</i><![endif]--></td></tr></table>
+<hr style="${hrStyle}">
+<p style="${mutedStyle}">If you didn't sign up, you can safely ignore this email.</p>`;break;
+      case'otp':body=`<h2 style="${h2Style}">Your verification code</h2>
+<p style="${pStyle}">Hi ${Tv('user_name')}, use the code below to verify your identity:</p>
+<table cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 20px 0"><tr><td style="background-color:${s.bg};border-radius:10px;border:1px solid #e0e0e0;padding:18px 28px"><span style="font-family:'Courier New',Courier,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:${s.primary}">${Tv('otp_code')}</span></td></tr></table>
+<p style="${mutedStyle}">Expires in <strong>${Tv('expires_min')} minutes</strong>. Do not share it with anyone.</p>
+<hr style="${hrStyle}">
+<p style="${mutedStyle}">Didn't request this? Contact <a href="mailto:${ip?d.support_email:Tv('support_email')}" style="color:${s.primary}">${Tv('support_email')}</a></p>`;break;
+      case'invoice':body=`<h2 style="${h2Style}">Invoice ${Tv('invoice_no')}</h2>
+<p style="${pStyle}">Hi ${Tv('user_name')}, here is your invoice.</p>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:14px 0">
+<tr><th align="left" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Description</th><th align="center" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Qty</th><th align="right" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Amount</th></tr>
+${renderItems(ip?d.items:'',ip)}
+<tr><td colspan="2" style="padding:10px 0 0;font-family:${fontStack};font-size:15px;font-weight:700;color:${s.text};border-top:2px solid #e5e5e5">Total</td><td align="right" style="padding:10px 0 0;font-family:${fontStack};font-size:15px;font-weight:700;color:${s.text};border-top:2px solid #e5e5e5">${Tv('total')}</td></tr>
+</table>
+<p style="${mutedStyle}">Invoice date: ${Tv('invoice_date')} &nbsp;|&nbsp; Due: ${Tv('due_date')}</p>`;break;
+      case'newsletter':body=`<h2 style="${h2Style}">${Tv('headline')}</h2>
+<p style="${mutedStyle}">${Tv('edition')}</p>
+<p style="${pStyle}">Hi ${Tv('user_name')},</p>
+<p style="${pStyle}">${ip?d.body:Tv('body')}</p>
+<table cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0"><tr><td style="border-radius:8px;background-color:${s.primary}"><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%;mso-text-raise:20pt">&nbsp;</i><![endif]--><a href="${ip?d.action_url:Tv('action_url')}" style="${btnStyle}">Read more</a><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%">&nbsp;</i><![endif]--></td></tr></table>
+<hr style="${hrStyle}">
+<p style="${mutedStyle};text-align:center">Don't want these? <a href="${ip?d.unsubscribe_url:Tv('unsubscribe_url')}" style="color:${s.muted}">Unsubscribe</a></p>`;break;
+      case'reset':body=`<h2 style="${h2Style}">Reset your password</h2>
+<p style="${pStyle}">Hi ${Tv('user_name')}, we received a request to reset your password.</p>
+<table cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0"><tr><td style="border-radius:8px;background-color:${s.primary}"><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%;mso-text-raise:20pt">&nbsp;</i><![endif]--><a href="${ip?d.reset_url:Tv('reset_url')}" style="${btnStyle}">Reset password</a><!--[if mso]><i style="letter-spacing:30px;mso-font-width:-100%">&nbsp;</i><![endif]--></td></tr></table>
+<p style="${mutedStyle}">Expires in <strong>${Tv('expires_hr')} hours</strong>. Didn't request this? Contact <a href="mailto:${ip?d.support_email:Tv('support_email')}" style="color:${s.primary}">${Tv('support_email')}</a></p>`;break;
+      case'order':body=`<h2 style="${h2Style}">Order confirmed!</h2>
+<p style="${pStyle}">Hi ${Tv('user_name')}, thanks for your order.</p>
+<p style="${mutedStyle}">Order: <strong>${Tv('order_id')}</strong> &nbsp;|&nbsp; ${Tv('order_date')}</p>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:14px 0">
+<tr><th align="left" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Item</th><th align="center" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Qty</th><th align="right" style="font-family:${fontStack};font-size:11px;font-weight:700;color:${s.muted};text-transform:uppercase;letter-spacing:0.05em;padding:6px 0;border-bottom:2px solid #e5e5e5">Price</th></tr>
+${renderItems(ip?d.items:'',ip)}
+<tr><td colspan="2" style="padding:10px 0 0;font-family:${fontStack};font-size:15px;font-weight:700;color:${s.text};border-top:2px solid #e5e5e5">Total</td><td align="right" style="padding:10px 0 0;font-family:${fontStack};font-size:15px;font-weight:700;color:${s.text};border-top:2px solid #e5e5e5">${Tv('total')}</td></tr>
+</table>
+<p style="${mutedStyle}">Deliver to: ${Tv('delivery_address')}</p>`;break;
+      default:body='<p style="font-family:Arial,sans-serif;font-size:15px;color:#18181b;margin:0">(Empty)</p>';
+    }
+  }
+
+  // Outer wrapper uses MSO conditionals + responsive meta for full client coverage
+  return`<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="x-apple-disable-message-reformatting">
+<title>Email</title>
+<!--[if mso]>
+<noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+<![endif]-->
+<style>
+/* reset for all clients */
+body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}
+img{-ms-interpolation-mode:bicubic;border:0;height:auto;line-height:100%;outline:none;text-decoration:none}
+/* responsive */
+@media only screen and (max-width:620px){
+  .email-wrapper{width:100% !important;padding:0 !important}
+  .email-card{border-radius:0 !important;padding:24px 16px !important}
+  .email-btn{display:block !important;width:100% !important;text-align:center !important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:${s.bg};word-spacing:normal">
+<!--[if mso]><table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:${s.bg}">
+<tr><td align="center" style="padding:32px 16px">
+  <!--[if mso]><table role="presentation" width="600" border="0" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+  <table role="presentation" class="email-wrapper" width="600" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;max-width:600px;width:100%">
+    <!-- CARD -->
+    <tr><td class="email-card" style="background-color:${s.card};border-radius:12px;padding:40px;border:1px solid #e5e5e5">
+      <!-- LOGO -->
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:24px"><tr><td>${logoBlock}</td></tr></table>
+      <!-- BODY -->
+      ${body}
+    </td></tr>
+    <!-- FOOTER -->
+    <tr><td align="center" style="padding:20px 0">
+      <p style="margin:0;font-family:${fontStack};font-size:11px;color:${s.muted};line-height:1.5">${footerTok}</p>
+    </td></tr>
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</body>
+</html>`;
+}
+
+function rp(){if(!curTpl)return;document.getElementById('previewFrame').srcdoc=buildHTML(true);document.getElementById('codeOut').textContent=buildHTML(false);renderInstall();renderCompat();}
+
+// Logo
+function setLogoPreview(src){const img=document.getElementById('logoImg'),ph=document.getElementById('lpHolder');if(src){img.src=src;img.style.display='block';ph.style.display='none'}else{img.src='';img.style.display='none';ph.style.display='block'}}
+function onLogoUrl(v){logoData=v;setLogoPreview(v||'');rp()}
+function onLogoFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{logoData=e.target.result;document.getElementById('s_logo').value='';setLogoPreview(logoData);rp()};r.readAsDataURL(f)}
+function clearLogo(){logoData='';document.getElementById('s_logo').value='';setLogoPreview('');rp()}
+
+// Client compatibility tab
+const COMPAT_DATA=[
+  {client:'Gmail (web)',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'no',notes:'Best support. Strips <style> in <head> — inline styles required.'},
+  {client:'Gmail (Android)',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'no',notes:'Same as web. Clips emails >102KB.'},
+  {client:'Outlook 2016–2021',inline:'ok',tables:'ok',mediaq:'warn',webfonts:'no',notes:'Uses Word rendering engine. MSO conditionals required for buttons.'},
+  {client:'Outlook 365 (web)',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'warn',notes:'Good support. Some shorthand CSS ignored.'},
+  {client:'Apple Mail',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'ok',notes:'Best client. Supports most CSS including web fonts.'},
+  {client:'iOS Mail',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'ok',notes:'Excellent support. Auto dark mode may recolour elements.'},
+  {client:'Yahoo Mail',inline:'ok',tables:'ok',mediaq:'warn',webfonts:'no',notes:'Strips some CSS. Inline styles work reliably.'},
+  {client:'Samsung Email',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'no',notes:'Good support. Uses Blink engine.'},
+  {client:'Thunderbird',inline:'ok',tables:'ok',mediaq:'ok',webfonts:'warn',notes:'Good modern support.'},
+];
+const cdLabel={ok:'Supported',warn:'Partial',no:'Not supported'};
+function renderCompat(){
+  const wrap=document.getElementById('compatContent');
+  const rows=COMPAT_DATA.map(r=>`<tr>
+    <td style="padding:9px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap">${r.client}</td>
+    <td style="padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)"><span class="cd cd-${r.inline}">${cdLabel[r.inline]}</span></td>
+    <td style="padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)"><span class="cd cd-${r.tables}">${cdLabel[r.tables]}</span></td>
+    <td style="padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)"><span class="cd cd-${r.mediaq}">${cdLabel[r.mediaq]}</span></td>
+    <td style="padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)"><span class="cd cd-${r.webfonts}">${cdLabel[r.webfonts]}</span></td>
+    <td style="padding:9px 10px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);line-height:1.4">${r.notes}</td>
+  </tr>`).join('');
+  wrap.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div><h2 style="font-size:15px;font-weight:600;margin-bottom:3px">Email client compatibility</h2><p style="font-size:11px;color:var(--muted)">All generated templates use inline styles + table layout to maximise support.</p></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="cd cd-ok">Supported</span><span class="cd cd-warn">Partial</span><span class="cd cd-no">Not supported</span></div>
+  </div>
+  <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
+  <table style="width:100%;border-collapse:collapse;min-width:560px">
+    <thead><tr style="background:var(--bg)">
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:1px solid var(--border)">Client</th>
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;border-bottom:1px solid var(--border)">Inline CSS</th>
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;border-bottom:1px solid var(--border)">Tables</th>
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;border-bottom:1px solid var(--border)">Media queries</th>
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;border-bottom:1px solid var(--border)">Web fonts</th>
+      <th style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:1px solid var(--border)">Notes</th>
+    </tr></thead><tbody>${rows}</tbody>
+  </table></div>
+  <div style="margin-top:14px;background:var(--al);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 7px 7px 0;font-size:11px;color:#3730a3;line-height:1.6">
+    <strong>What this generator does to ensure compatibility:</strong><br>
+    Every template uses <strong>inline styles only</strong> (no class-based CSS), <strong>table-based layouts</strong> (not div/flexbox), <strong>web-safe fonts</strong> with fallbacks, <strong>MSO VML conditional comments</strong> for Outlook buttons, <code style="background:#e0e7ff;padding:1px 4px;border-radius:3px">role="presentation"</code> on all tables, explicit <code style="background:#e0e7ff;padding:1px 4px;border-radius:3px">width/height</code> on images, and <strong>responsive @media queries</strong> for mobile clients that support them.
+  </div>`;
+}
+
+// Lang / engine / tpl
+function buildLangGrid(){
+  const g=document.getElementById('langGrid'),er=document.getElementById('esLangRow');g.innerHTML='';er.innerHTML='';
+  Object.entries(LANG_META).forEach(([k,m])=>{
+    const c=document.createElement('div');c.className='lang-card';c.dataset.k=k;
+    c.innerHTML=`<div class="lc-icon" style="background:${m.bg}">${m.icon}</div><div class="lc-name">${m.label}</div><div class="lc-eng">${Object.values(m.engines).map(e=>e.label).join(' / ')}</div><div class="lc-chk"><svg viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 4,7 9,1"/></svg></div>`;
+    c.onclick=()=>selectLang(k);g.appendChild(c);
+    const b=document.createElement('button');b.className='es-lang-btn';b.innerHTML=`<span>${m.icon}</span>${m.label}`;b.onclick=()=>selectLang(k);er.appendChild(b);
+  });
+}
+function selectLang(k){
+  curLang=k;
+  document.querySelectorAll('.lang-card').forEach(c=>c.classList.toggle('active',c.dataset.k===k));
+  buildEngRow();document.getElementById('engSection').classList.add('visible');
+  curEngine=null;curTpl=null;
+  ['tplSection','varSection','styleSection'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  hideMain();updateTopbar();
+  document.getElementById('esTitle').textContent='Now choose a template engine';
+  document.getElementById('esDesc').textContent=`You selected ${LANG_META[k].label}. Pick the engine you use — token syntax will match.`;
+  document.getElementById('esLangRow').style.display='none';
+}
+function buildEngRow(){
+  const row=document.getElementById('engRow'),desc=document.getElementById('engDesc');row.innerHTML='';desc.textContent='';
+  Object.entries(LANG_META[curLang].engines).forEach(([k,e])=>{
+    const b=document.createElement('button');b.className='eng-pill';b.textContent=e.label;b.dataset.k=k;
+    b.onclick=()=>selectEngine(k);row.appendChild(b);
+  });
+  selectEngine(LANG_META[curLang].def);
+}
+function selectEngine(k){
+  curEngine=k;
+  document.querySelectorAll('.eng-pill').forEach(p=>p.classList.toggle('active',p.dataset.k===k));
+  const e=LANG_META[curLang].engines[k];
+  document.getElementById('engDesc').innerHTML=`<strong>${e.syntax}</strong> &nbsp;—&nbsp; ${e.desc}`;
+  document.getElementById('tplSection').classList.add('visible');
+  buildTplGrid();updateTopbar();if(curTpl)rp();
+}
+function buildTplGrid(){
+  const g=document.getElementById('tplGrid');g.innerHTML='';
+  Object.entries(allTpls()).forEach(([k,t])=>{
+    const meta=TPL_META[k]||{icon:'✉',label:t.label,color:'#f4f4f2'};
+    const c=document.createElement('div');c.className='tpl-card'+(k===curTpl?' active':'');
+    c.innerHTML=`<div class="tc-icon" style="background:${meta.color}">${meta.icon}</div><div class="tc-name">${t.label}</div><div class="tc-vars">${t.vars?.length||0} vars</div><div class="tc-actions"><button class="tc-btn tc-edit">Edit</button>${!t.builtin?'<button class="tc-btn tc-del">Del</button>':''}</div>`;
+    c.querySelector('.tc-edit').onclick=e=>{e.stopPropagation();openModal(k)};
+    if(!t.builtin)c.querySelector('.tc-del').onclick=e=>{e.stopPropagation();if(confirm('Delete "'+t.label+'"?')){delete CUSTOM[k];if(curTpl===k){curTpl=null;hideMain()}buildTplGrid()}};
+    c.onclick=e=>{if(e.target.closest('.tc-actions'))return;selectTpl(k)};
+    g.appendChild(c);
+  });
+}
+function selectTpl(k){curTpl=k;buildTplGrid();buildVarFields();['varSection','styleSection'].forEach(id=>document.getElementById(id).classList.add('visible'));showMain();updateTopbar();rp()}
+function buildVarFields(){
+  const c=document.getElementById('varFields');c.innerHTML='';
+  (allTpls()[curTpl]?.vars||[]).forEach(f=>{
+    const row=document.createElement('div');row.className='fr';
+    const lbl=document.createElement('label');lbl.textContent=f.label;row.appendChild(lbl);
+    const inp=document.createElement(f.type==='textarea'?'textarea':'input');
+    inp.id='v_'+f.id;inp.value=f.def||'';inp.addEventListener('input',rp);row.appendChild(inp);c.appendChild(row);
+  });
+}
+function updateTopbar(){
+  const badge=document.getElementById('tbBadge'),ep=document.getElementById('tbEng'),tp=document.getElementById('tbTpl');
+  if(curLang){const m=LANG_META[curLang];badge.style.display='flex';badge.innerHTML=`<span>${m.icon}</span>${m.label}`}else badge.style.display='none';
+  if(curEngine){ep.style.display='';ep.textContent=LANG_META[curLang]?.engines[curEngine]?.label||curEngine}else ep.style.display='none';
+  if(curTpl){tp.style.display='';tp.textContent=allTpls()[curTpl]?.label||curTpl}else tp.style.display='none';
+}
+function showMain(){
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('tabBar').classList.add('visible');
+  document.getElementById('tab-preview').style.display='flex';
+  ['btnInstall','btnCopy','btnDl'].forEach(id=>document.getElementById(id).style.display='');
+  showTab('preview',document.querySelector('.tab'));
+}
+function hideMain(){
+  document.getElementById('tabBar').classList.remove('visible');
+  ['tab-preview','tab-code','tab-compat','tab-install'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
+  document.getElementById('emptyState').classList.remove('hidden');
+  ['btnInstall','btnCopy','btnDl'].forEach(id=>document.getElementById(id).style.display='none');
+}
+function showTab(t,el){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');
+  ['preview','code','compat','install'].forEach(id=>{const el=document.getElementById('tab-'+id);if(el)el.style.display='none'});
+  const target=document.getElementById('tab-'+t);if(target)target.style.display=(t==='preview'?'flex':'block');
+  if(t==='install')renderInstall();if(t==='compat')renderCompat();
+}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('codeOut').textContent).then(()=>{const b=document.getElementById('btnCopy');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy code',1600)})}
+function dlHTML(){
+  const extMap={hbs:'hbs',ejs:'ejs',jinja2:'html',twig:'html.twig',blade:'blade.php',liquid:'liquid',erb:'html.erb'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildHTML(false)],{type:'text/html'}));
+  a.download=`${curTpl}.${extMap[curEngine]||'html'}`;a.click();URL.revokeObjectURL(a.href);
+}
+
+// Modal
+function openModal(key){
+  editingKey=key;const t=key?allTpls()[key]:null;
+  document.getElementById('modalTitle').textContent=key?`Edit — ${t.label}`:'Create custom template';
+  document.getElementById('modalSub').textContent=key?(t.builtin?'Edit variables (built-in template)':'Edit your custom template'):'Define variables and write the HTML body';
+  document.getElementById('ct_name').value=t?t.label:'';document.getElementById('ct_name').disabled=!!(t&&t.builtin);
+  document.getElementById('ct_key').value=key||'';document.getElementById('ct_key').disabled=!!key;
+  ctVars=(t?.vars||[]).map(v=>({...v}));
+  if(!key)ctVars=[{id:'user_name',label:'User name',type:'text',def:''},{id:'action_url',label:'Action URL',type:'text',def:''}];
+  document.getElementById('ct_html').value=t?.rawHtml||'';
+  renderCtVars();buildTokenHints();switchMTab('info',document.querySelector('.mt-tab'));
+  document.getElementById('tplModal').classList.add('open');
+}
+function closeModal(){document.getElementById('tplModal').classList.remove('open');editingKey=null}
+document.getElementById('tplModal').addEventListener('click',e=>{if(e.target===document.getElementById('tplModal'))closeModal()});
+function switchMTab(t,el){
+  document.querySelectorAll('.mt-tab').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');
+  document.querySelectorAll('.mpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mp-'+t).classList.add('active');
+  if(t==='preview')updateModalPreview();
+}
+function updateModalPreview(){
+  if(!curEngine)return;const s=gs();const vars={};ctVars.forEach(v=>vars[v.id]=v.def||('['+v.id+']'));
+  let b=document.getElementById('ct_html').value;Object.entries(vars).forEach(([k,v])=>{b=b.replace(new RegExp('\\{\\{'+k+'\\}\\}','g'),v)});
+  const lo=logoData?`<img src="${logoData}" alt="${s.company}" style="max-height:44px;display:block;border:0">`:
+    `<div style="font-size:18px;font-weight:700;color:${s.primary};font-family:Arial,sans-serif">${s.company}</div>`;
+  document.getElementById('modalPreviewFrame').srcdoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:20px;background:${s.bg};font-family:Arial,sans-serif"><div style="max-width:560px;margin:0 auto;background:${s.card};border-radius:10px;padding:32px;border:1px solid #e5e5e5"><div style="margin-bottom:20px">${lo}</div>${b}</div></body></html>`;
+}
+function renderCtVars(){
+  const list=document.getElementById('ctVarList');list.innerHTML='';
+  ctVars.forEach((v,i)=>{
+    const row=document.createElement('div');row.className='var-row';
+    const id=document.createElement('input');id.placeholder='variable_id';id.value=v.id||'';id.oninput=e=>{ctVars[i].id=e.target.value;buildTokenHints()};
+    const lbl=document.createElement('input');lbl.placeholder='Label';lbl.value=v.label||'';lbl.oninput=e=>ctVars[i].label=e.target.value;
+    const def=document.createElement('input');def.placeholder='Default';def.value=v.def||'';def.oninput=e=>ctVars[i].def=e.target.value;
+    const tp=document.createElement('select');['text','textarea'].forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(v.type===o)op.selected=true;tp.appendChild(op)});tp.onchange=e=>ctVars[i].type=e.target.value;
+    const rm=document.createElement('button');rm.className='rmv';rm.textContent='✕';rm.onclick=()=>{ctVars.splice(i,1);renderCtVars();buildTokenHints()};
+    row.append(id,lbl,def,tp,rm);list.appendChild(row);
+  });
+  buildTokenHints();
+}
+function buildTokenHints(){
+  const area=document.getElementById('ct_html'),hints=document.getElementById('tokenHints');hints.innerHTML='';
+  ctVars.filter(v=>v.id).forEach(v=>{
+    const s=document.createElement('span');s.className='tok';s.textContent='{{'+v.id+'}}';
+    s.onclick=()=>{const pos=area.selectionStart,val=area.value;area.value=val.slice(0,pos)+'{{'+v.id+'}}'+val.slice(area.selectionEnd);area.selectionStart=area.selectionEnd=pos+v.id.length+4;area.focus()};
+    hints.appendChild(s);
+  });
+}
+function addCtVar(){ctVars.push({id:'',label:'',def:'',type:'text'});renderCtVars()}
+function saveTemplate(){
+  const name=document.getElementById('ct_name').value.trim();
+  if(!name&&!editingKey){alert('Enter a template name');return}
+  const vars=ctVars.filter(v=>v.id),rawHtml=document.getElementById('ct_html').value;
+  if(editingKey&&BASE_TPLS[editingKey]){BASE_TPLS[editingKey].vars=vars;BASE_TPLS[editingKey].rawHtml=rawHtml}
+  else{const key=editingKey||(name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,''));if(!TPL_META[key])TPL_META[key]={icon:'✉',label:name,color:'#f4f4f2'};CUSTOM[key]={label:name,vars,rawHtml,builtin:false};curTpl=key}
+  closeModal();buildTplGrid();if(curTpl){buildVarFields();if(document.getElementById('varSection').classList.contains('visible'))rp()}
+}
+
+// Install guide
+function step(n,t,code){return`<div class="step"><div class="snum">${n}</div><div class="sbody"><p>${t}</p>${code?`<code>${code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</code>`:''}</div></div>`}
+const GUIDES={
+  nodejs:()=>{const e=LANG_META.nodejs.engines[curEngine];return`<div class="i-head"><div class="i-head-icon" style="background:#f7fee7">⬡</div><div><h2>Node.js — ${e.label}</h2><p>Syntax: <code style="font-size:11px;background:#f0f0ee;padding:1px 5px;border-radius:3px">${e.syntax}</code></p></div></div>${step(1,'Check Node.js','node -v && npm -v')}${step(2,'Install packages','mkdir mail-gen && cd mail-gen\nnpm init -y\nnpm install express handlebars ejs nodemailer juice')}${step(3,'Note: use juice to auto-inline CSS before sending','const juice = require("juice");\nconst inlined = juice(rawHtml); // converts <style> to inline styles')}${step(4,'Start','node server.js')}${step(5,'Open','http://localhost:3000')}<div class="note">All templates generated here already use inline styles — but if you add custom CSS in &lt;style&gt; blocks, run <strong>juice</strong> before sending to Outlook/Gmail.</div>`},
+  python:()=>{const e=LANG_META.python.engines[curEngine];return`<div class="i-head"><div class="i-head-icon" style="background:#eff6ff">🐍</div><div><h2>Python — ${e.label}</h2><p>Syntax: <code style="font-size:11px;background:#f0f0ee;padding:1px 5px;border-radius:3px">${e.syntax}</code></p></div></div>${step(1,'Check Python','python3 --version && pip3 --version')}${step(2,'Create virtualenv','mkdir mail-gen && cd mail-gen\npython3 -m venv venv && source venv/bin/activate')}${step(3,'Install packages','pip install flask jinja2 premailer')}${step(4,'Auto-inline CSS with premailer','from premailer import transform\ninlined_html = transform(raw_html)  # call before sending')}${step(5,'Run','python app.py')}<div class="note"><strong>premailer</strong> converts any remaining &lt;style&gt; blocks to inline styles automatically — critical for Gmail compatibility.</div>`},
+  php:()=>{const e=LANG_META.php.engines[curEngine];return`<div class="i-head"><div class="i-head-icon" style="background:#faf5ff">🐘</div><div><h2>PHP — ${e.label}</h2><p>Syntax: <code style="font-size:11px;background:#f0f0ee;padding:1px 5px;border-radius:3px">${e.syntax}</code></p></div></div>${step(1,'Check PHP & Composer','php -v && composer -V')}${step(2,'Install packages',curEngine==='twig'?'composer require slim/slim slim/psr7 twig/twig pelago/emogrifier':'composer require laravel/laravel pelago/emogrifier')}${step(3,'Auto-inline CSS with Emogrifier','use Pelago\\Emogrifier\\CssInliner;\n$html = CssInliner::fromHtml($rawHtml)->inlineCss()->renderBodyContent();')}${step(4,'Start','php -S localhost:3000 -t public')}<div class="note"><strong>Emogrifier</strong> inlines CSS for email clients. All templates here are already inline — but useful if you add custom styles later.</div>`},
+  ruby:()=>{const e=LANG_META.ruby.engines[curEngine];return`<div class="i-head"><div class="i-head-icon" style="background:#fef2f2">💎</div><div><h2>Ruby — ${e.label}</h2><p>Syntax: <code style="font-size:11px;background:#f0f0ee;padding:1px 5px;border-radius:3px">${e.syntax}</code></p></div></div>${step(1,'Check','ruby -v && bundler -v')}${step(2,'Gemfile',`source 'https://rubygems.org'\ngem 'sinatra'\ngem '${curEngine}'\ngem 'json'\ngem 'roadie'`)}${step(3,'Install','bundle install')}${step(4,'Auto-inline CSS with Roadie','require "roadie"\ndoc = Roadie::Document.new(raw_html)\ndoc.add_css("/* extra styles */")\ninlined = doc.transform')}${step(5,'Run','ruby app.rb -p 3000')}<div class="note"><strong>Roadie</strong> handles CSS inlining for Ruby. All templates here are already inline-safe.</div>`}
+};
+function renderInstall(){if(curLang&&GUIDES[curLang])document.getElementById('installContent').innerHTML=GUIDES[curLang]()}
+
+// Init
+buildLangGrid();
+</script>
+</body>
+</html>
